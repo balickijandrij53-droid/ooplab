@@ -25,24 +25,48 @@ void Toolbar::Create(HWND hwnd, HINSTANCE hInstance)
     SendMessage(hToolbar, TB_SETUNICODEFORMAT,
         TRUE, 0);
 
-    const wchar_t* names[] = {
-        L"Крапка",
-        L"Лінія",
-        L"Прямокутник",
-        L"Еліпс"
-    };
+    const int size = 24;
+    HDC screen = GetDC(hwnd);
+    HDC dc = CreateCompatibleDC(screen);
+    HBITMAP bitmap = CreateCompatibleBitmap(screen, size * 4, size);
+    ReleaseDC(hwnd, screen);
+
+    HGDIOBJ oldBitmap = SelectObject(dc, bitmap);
+    RECT area = { 0, 0, size * 4, size };
+    FillRect(dc, &area, (HBRUSH)GetStockObject(WHITE_BRUSH));
+
+    HPEN pen = CreatePen(PS_SOLID, 2, RGB(0, 0, 0));
+    HGDIOBJ oldPen = SelectObject(dc, pen);
+    HGDIOBJ oldBrush = SelectObject(dc, GetStockObject(BLACK_BRUSH));
+    Ellipse(dc, 9, 9, 15, 15);
+
+    SelectObject(dc, GetStockObject(NULL_BRUSH));
+    MoveToEx(dc, 28, 19, nullptr);
+    LineTo(dc, 43, 4);
+    Rectangle(dc, 52, 5, 68, 19);
+    Ellipse(dc, 76, 5, 92, 19);
+
+    SelectObject(dc, oldBrush);
+    SelectObject(dc, oldPen);
+    SelectObject(dc, oldBitmap);
+    DeleteObject(pen);
+    DeleteDC(dc);
+
+    SendMessage(hToolbar, TB_SETBITMAPSIZE, 0, MAKELONG(size, size));
+    TBADDBITMAP images = {};
+    images.hInst = nullptr;
+    images.nID = reinterpret_cast<UINT_PTR>(bitmap);
+    int firstImage = (int)SendMessage(hToolbar, TB_ADDBITMAP, 4,
+        reinterpret_cast<LPARAM>(&images));
 
     TBBUTTON buttons[4] = {};
-
     for (int i = 0; i < 4; i++)
     {
-        buttons[i].iBitmap = I_IMAGENONE;
+        buttons[i].iBitmap = firstImage + i;
         buttons[i].idCommand = ID_POINT + i;
         buttons[i].fsState = TBSTATE_ENABLED;
-        buttons[i].fsStyle =
-            BTNS_CHECKGROUP | BTNS_AUTOSIZE | BTNS_SHOWTEXT;
-        buttons[i].iString =
-            reinterpret_cast<INT_PTR>(names[i]);
+        buttons[i].fsStyle = BTNS_CHECKGROUP;
+        buttons[i].iString = -1;
     }
 
     SendMessageW(hToolbar, TB_ADDBUTTONSW,
