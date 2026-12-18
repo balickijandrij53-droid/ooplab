@@ -74,20 +74,18 @@ void EllipseShape::Preview(HDC hdc)
 }
 void LineCircleShape::Show(HDC hdc)
 {
-    LineShape::Show(hdc);
-
+    const int ax = x1, ay = y1, bx = x2, by = y2;
     const int r = 6;
 
-    HGDIOBJ oldBrush = SelectObject(
-        hdc, GetStockObject(WHITE_BRUSH));
+    LineShape::Show(hdc);
 
-    Ellipse(hdc, x1 - r, y1 - r,
-        x1 + r, y1 + r);
+    Set(ax, ay, ax + r, ay + r);
+    EllipseShape::Show(hdc);
 
-    Ellipse(hdc, x2 - r, y2 - r,
-        x2 + r, y2 + r);
+    Set(bx, by, bx + r, by + r);
+    EllipseShape::Show(hdc);
 
-    SelectObject(hdc, oldBrush);
+    Set(ax, ay, bx, by);
 }
 
 void LineCircleShape::Preview(HDC hdc)
@@ -97,35 +95,31 @@ void LineCircleShape::Preview(HDC hdc)
 
 void CubeShape::Show(HDC hdc)
 {
-    int left = (std::min)(x1, x2);
-    int top = (std::min)(y1, y2);
-    int right = (std::max)(x1, x2);
-    int bottom = (std::max)(y1, y2);
-
-    int d = (std::min)(right - left,
-        bottom - top) / 3;
-
-    HGDIOBJ oldBrush = SelectObject(
-        hdc, GetStockObject(NULL_BRUSH));
+    const int ax = x1, ay = y1, bx = x2, by = y2;
+    const int left = (std::min)(ax, bx);
+    const int top = (std::min)(ay, by);
+    const int right = (std::max)(ax, bx);
+    const int bottom = (std::max)(ay, by);
+    const int d = (std::min)(right - left, bottom - top) / 3;
 
     RectShape::Show(hdc);
 
-    Rectangle(hdc, left + d, top - d,
-        right + d, bottom - d);
+    Set(left + d, top - d, right + d, bottom - d);
+    RectShape::Show(hdc);
 
-    MoveToEx(hdc, left, top, nullptr);
-    LineTo(hdc, left + d, top - d);
+    Set(left, top, left + d, top - d);
+    LineShape::Show(hdc);
 
-    MoveToEx(hdc, right, top, nullptr);
-    LineTo(hdc, right + d, top - d);
+    Set(right, top, right + d, top - d);
+    LineShape::Show(hdc);
 
-    MoveToEx(hdc, left, bottom, nullptr);
-    LineTo(hdc, left + d, bottom - d);
+    Set(left, bottom, left + d, bottom - d);
+    LineShape::Show(hdc);
 
-    MoveToEx(hdc, right, bottom, nullptr);
-    LineTo(hdc, right + d, bottom - d);
+    Set(right, bottom, right + d, bottom - d);
+    LineShape::Show(hdc);
 
-    SelectObject(hdc, oldBrush);
+    Set(ax, ay, bx, by);
 }
 
 void CubeShape::Preview(HDC hdc)
