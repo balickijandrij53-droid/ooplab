@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="laba-6/laba-6.vcxproj" Id="3b66c264-11ee-4a8a-98c5-8ff9d25a2423" />
+  <Project Path="Object2/Object2.vcxproj" Id="347664c2-d5ac-4397-98cf-0e4edd39f64c" />
+  <Project Path="Object3/Object3.vcxproj" Id="aea2db68-6f1e-457b-90b8-354450199cce" />
+</Solution>
